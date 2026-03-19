@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Restaurant Billing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <h1>Restaurant Billing</h1>
+        <p>Fast billing for Idly, Poori, Dhosai, Meals, Vadai</p>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab-button active" data-tab="order-section">
+          Order
+        </button>
+        <button class="tab-button" data-tab="manage-section">
+          Manage Menu
+        </button>
+        <button class="tab-button" data-tab="reports-section">Reports</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ORDER SECTION -->
+      <section id="order-section" class="tab-section active">
+        <div class="order-layout">
+          <section class="menu-panel">
+            <h2>Menu</h2>
+            <div id="menu-grid" class="menu-grid">
+              <!-- Menu cards will be rendered here -->
+            </div>
+          </section>
+
+          <section class="cart-panel">
+            <h2>Cart / Current Bill</h2>
+            <div class="cart-table-wrapper">
+              <table class="cart-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="cart-body">
+                  <!-- Cart rows -->
+                </tbody>
+              </table>
+            </div>
+            <div class="cart-summary">
+              <div class="total-line">
+                <span>Total:</span>
+                <span id="cart-total">₹0.00</span>
+              </div>
+              <div class="cart-actions">
+                <button id="clear-cart-btn" class="btn secondary">
+                  Clear Cart
+                </button>
+                <button id="print-bill-btn" class="btn outline">
+                  Print Bill
+                </button>
+                <button id="pay-now-btn" class="btn primary">
+                  Pay Now (QR)
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- MANAGE MENU SECTION -->
+      <section id="manage-section" class="tab-section">
+        <h2>Manage Menu</h2>
+
+        <div class="manage-layout">
+          <section class="manage-form-panel">
+            <h3>Add / Edit Item</h3>
+            <form id="menu-form">
+              <input type="hidden" id="menu-item-id" />
+              <div class="form-row">
+                <label for="menu-name">Name</label>
+                <input id="menu-name" type="text" required />
+              </div>
+              <div class="form-row">
+                <label for="menu-price">Price (₹)</label>
+                <input
+                  id="menu-price"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  required
+                />
+              </div>
+              <div class="form-row">
+                <label for="menu-image">Image URL</label>
+                <input
+                  id="menu-image"
+                  type="url"
+                  placeholder="https://example.com/image.jpg"
+                />
+              </div>
+              <div class="form-row checkbox-row">
+                <label>
+                  <input id="menu-active" type="checkbox" checked />
+                  Active (show in menu)
+                </label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn primary">Save Item</button>
+                <button
+                  type="button"
+                  id="menu-form-reset"
+                  class="btn secondary"
+                >
+                  Clear Form
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="manage-table-panel">
+            <h3>Menu Items</h3>
+            <div class="table-wrapper">
+              <table class="manage-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="manage-menu-body">
+                  <!-- Manage menu rows -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- REPORTS SECTION -->
+      <section id="reports-section" class="tab-section">
+        <h2>Monthly Sales Report</h2>
+
+        <div class="reports-controls">
+          <label for="report-month">Month</label>
+          <select id="report-month"></select>
+
+          <label for="report-year">Year</label>
+          <select id="report-year"></select>
+
+          <button id="run-report-btn" class="btn primary">Run Report</button>
+        </div>
+
+        <div class="reports-summary">
+          <h3>Summary</h3>
+          <p>
+            Total sales for selected month:
+            <strong id="report-total">₹0.00</strong>
+          </p>
+        </div>
+
+        <div class="reports-table-wrapper">
+          <h3>Bills</h3>
+          <table class="reports-table">
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Items</th>
+                <th>Total (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="reports-body">
+              <!-- Report rows -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- PAY NOW / QR MODAL -->
+    <div id="qr-modal" class="modal-overlay hidden">
+      <div class="modal">
+        <h2>Pay Now</h2>
+        <p>Ask the customer to scan this QR code and pay the total amount.</p>
+        <div class="qr-content">
+          <img
+            id="qr-image"
+            src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay"
+            alt="Payment QR Code"
+          />
+          <div class="qr-amount">
+            <span>Bill Total:</span>
+            <strong id="qr-total">₹0.00</strong>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="qr-cancel-btn" class="btn secondary">Cancel</button>
+          <button id="qr-paid-btn" class="btn primary">Payment Received</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRINTABLE BILL AREA -->
+    <section id="print-area" class="print-area">
+      <h1>Restaurant Bill</h1>
+      <p id="print-datetime"></p>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody id="print-body">
+          <!-- Filled from cart -->
+        </tbody>
+      </table>
+      <div class="print-total">
+        <span>Total:</span>
+        <strong id="print-total">₹0.00</strong>
+      </div>
+    </section>
+
+    <script src="app.js"></script>
+  </body>
+</html>
